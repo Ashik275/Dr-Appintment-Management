@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meridian &mdash; Clinic Appointment System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12313F;
+  --ink-soft:#1B4451;
+  --teal:#1B6B79;
+  --teal-light:#2E8C9C;
+  --mint:#EEF5F1;
+  --paper:#FFFFFF;
+  --coral:#E8674B;
+  --coral-soft:#FBE6E0;
+  --amber:#C98A2B;
+  --amber-soft:#FBEFD9;
+  --sage:#3E8F6B;
+  --sage-soft:#E1F1E7;
+  --slate:#5B6B73;
+  --slate-light:#8FA0A6;
+  --line:#DCE7E3;
+  --line-soft:#E9F0ED;
+  --shadow: 0 6px 20px rgba(18,49,63,0.08);
+  --shadow-lg: 0 14px 40px rgba(18,49,63,0.16);
+  --radius: 14px;
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family: var(--font-body);
+  background: var(--mint);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+a{color:inherit;}
+::selection{background:var(--teal-light);color:#fff;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--slate-light);}
+
+/* ===== Layout shell ===== */
+.app-shell{
+  display:grid;
+  grid-template-columns: 248px 1fr;
+  min-height:100vh;
+}
+@media (max-width: 900px){
+  .app-shell{grid-template-columns: 1fr;}
+}
+
+/* ===== Sidebar ===== */
+.sidebar{
+  background: linear-gradient(185deg, var(--ink) 0%, var(--ink-soft) 100%);
+  color:#EAF3EF;
+  padding:26px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  z-index:40;
+}
+@media (max-width:900px){
+  .sidebar{
+    position:fixed;
+    left:0;top:0;bottom:0;
+    width:248px;
+    height:100vh;
+    transform:translateX(-100%);
+    transition:transform .28s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open{transform:translateX(0);}
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:2px 4px;
+}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;
+  background: linear-gradient(135deg, var(--teal-light), var(--sage));
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+}
+.brand-mark svg{width:20px;height:20px;}
+.brand-name{
+  font-family:var(--font-display);
+  font-size:20px;
+  font-weight:600;
+  letter-spacing:.2px;
+  line-height:1.1;
+}
+.brand-sub{
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:1.4px;
+  color:#9FC2C9;
+  margin-top:2px;
+}
+
+.nav{display:flex;flex-direction:column;gap:3px;flex:1;}
+.nav-label{
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:1.4px;
+  color:#729299;
+  margin:14px 10px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;
+  border-radius:10px;
+  color:#CFE3E5;
+  font-size:14.5px;
+  font-weight:500;
+  background:transparent;
+  border:none;
+  text-align:left;
+  transition: background .15s ease, color .15s ease;
+}
+.nav-item svg{width:17px;height:17px;flex:none;opacity:.9;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.nav-item.active{
+  background: rgba(255,255,255,0.12);
+  color:#fff;
+  box-shadow: inset 3px 0 0 var(--sage);
+}
+.nav-badge{
+  margin-left:auto;
+  font-family:var(--font-mono);
+  font-size:11px;
+  background:var(--coral);
+  color:#fff;
+  padding:1px 7px;
+  border-radius:20px;
+}
+
+.sidebar-foot{
+  border-top:1px solid rgba(255,255,255,0.1);
+  padding-top:14px;
+  font-size:12px;
+  color:#7FA0A6;
+  line-height:1.5;
+}
+
+/* ===== Main ===== */
+.main{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background: rgba(238,245,241,0.88);
+  backdrop-filter: blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:18px 30px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.topbar-left{display:flex;align-items:center;gap:14px;min-width:0;}
+.hamburger{
+  display:none;
+  border:1px solid var(--line);
+  background:var(--paper);
+  border-radius:9px;
+  width:38px;height:38px;
+  align-items:center;justify-content:center;
+  flex:none;
+}
+.hamburger svg{width:18px;height:18px;}
+@media (max-width:900px){ .hamburger{display:flex;} }
+.view-title{
+  font-family:var(--font-display);
+  font-size:26px;
+  font-weight:600;
+  line-height:1.1;
+}
+.view-sub{
+  font-size:13px;
+  color:var(--slate);
+  margin-top:3px;
+}
+.topbar-right{display:flex;align-items:center;gap:12px;flex:none;}
+.today-chip{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  color:var(--teal);
+  background:#fff;
+  border:1px solid var(--line);
+  padding:8px 12px;
+  border-radius:10px;
+  white-space:nowrap;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  border:none;
+  border-radius:10px;
+  padding:10px 16px;
+  font-size:13.5px;
+  font-weight:600;
+  transition: transform .12s ease, box-shadow .12s ease, background .15s ease;
+}
+.btn svg{width:15px;height:15px;}
+.btn-primary{
+  background: linear-gradient(135deg, var(--teal), var(--teal-light));
+  color:#fff;
+  box-shadow: 0 6px 16px rgba(27,107,121,0.32);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(27,107,121,0.4);}
+.btn-ghost{
+  background:#fff;
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+.btn-ghost:hover{background:var(--line-soft);}
+.btn-danger{
+  background:var(--coral-soft);
+  color:#B84A32;
+}
+.btn-danger:hover{background:#F6D2C7;}
+.btn-sm{padding:7px 11px;font-size:12.5px;border-radius:8px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+
+.content{padding:26px 30px 60px;flex:1;}
+
+/* ===== Cards / stat grid ===== */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+  margin-bottom:22px;
+}
+@media (max-width:1050px){ .stat-grid{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:520px){ .stat-grid{grid-template-columns:1fr;} }
+.stat-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.stat-card::after{
+  content:"";
+  position:absolute;right:-30px;top:-30px;
+  width:90px;height:90px;border-radius:50%;
+  background:var(--accent, var(--teal-light));
+  opacity:.09;
+}
+.stat-label{font-size:12px;color:var(--slate);text-transform:uppercase;letter-spacing:.8px;font-weight:600;}
+.stat-value{font-family:var(--font-display);font-size:32px;font-weight:600;margin-top:6px;}
+.stat-foot{font-size:12px;color:var(--slate-light);margin-top:4px;}
+
+.panel{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px;
+  margin-bottom:20px;
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap;}
+.panel-title{font-family:var(--font-display);font-size:19px;font-weight:600;}
+.panel-title span{color:var(--slate);font-family:var(--font-mono);font-size:12px;font-weight:400;margin-left:8px;}
+
+/* ===== Day rail (signature element) ===== */
+.dayrail{
+  display:grid;
+  grid-template-columns: 56px 1fr;
+  gap:0;
+  position:relative;
+}
+.rail-hours{display:flex;flex-direction:column;}
+.rail-hour{
+  height:64px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--slate-light);
+  text-align:right;
+  padding-right:12px;
+  transform:translateY(-6px);
+}
+.rail-track{
+  position:relative;
+  border-left:2px solid var(--line);
+  min-height:64px;
+}
+.rail-hourline{
+  position:absolute;left:0;right:0;height:64px;
+  border-top:1px dashed var(--line-soft);
+}
+.rail-now{
+  position:absolute;left:-2px;right:0;height:2px;
+  background:var(--coral);
+  z-index:5;
+}
+.rail-now::before{
+  content:"";position:absolute;left:-4px;top:-4px;
+  width:9px;height:9px;border-radius:50%;background:var(--coral);
+}
+.rail-block{
+  position:absolute;left:14px;right:14px;
+  border-radius:10px;
+  padding:8px 12px;
+  font-size:12.5px;
+  border-left:4px solid var(--teal);
+  background:#fff;
+  box-shadow:var(--shadow);
+  cursor:pointer;
+  transition:transform .12s ease;
+  overflow:hidden;
+}
+.rail-block:hover{transform:translateX(3px);}
+.rail-block b{display:block;font-size:13px;font-family:var(--font-body);font-weight:600;}
+.rail-block .rail-meta{color:var(--slate);font-family:var(--font-mono);font-size:11px;margin-top:2px;}
+.rail-empty{
+  padding:40px 10px;text-align:center;color:var(--slate-light);font-size:13.5px;
+}
+
+/* ===== badges ===== */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:600;
+  padding:4px 10px;border-radius:20px;
+  text-transform:capitalize;
+  font-family:var(--font-mono);
+}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.badge-pending{background:var(--amber-soft);color:var(--amber);}
+.badge-confirmed{background:#DCEAF3;color:#2E6E8E;}
+.badge-completed{background:var(--sage-soft);color:var(--sage);}
+.badge-cancelled{background:var(--coral-soft);color:#B84A32;}
+
+/* ===== table ===== */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--slate);padding:0 12px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+td{padding:13px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--line-soft);}
+.cell-name{font-weight:600;}
+.cell-sub{font-size:11.5px;color:var(--slate);margin-top:2px;}
+.mono{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.icon-btn{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;display:inline-flex;align-items:center;justify-content:center;
+}
+.icon-btn svg{width:14px;height:14px;}
+.icon-btn:hover{background:var(--line-soft);}
+.icon-btn.danger:hover{background:var(--coral-soft);}
+
+/* ===== filters ===== */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.6px;}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=email],input[type=tel],select,textarea{
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:9px 11px;
+  font-size:13.5px;
+  background:#fff;
+  color:var(--ink);
+  outline:none;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--teal-light);
+  box-shadow:0 0 0 3px rgba(46,140,156,0.15);
+}
+textarea{resize:vertical;min-height:70px;}
+.search-input{position:relative;}
+.search-input svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--slate-light);}
+.search-input input{padding-left:32px;min-width:220px;}
+
+/* ===== empty state ===== */
+.empty-state{
+  text-align:center;padding:50px 20px;color:var(--slate);
+}
+.empty-state svg{width:46px;height:46px;color:var(--slate-light);margin-bottom:12px;}
+.empty-state h4{font-family:var(--font-display);font-size:18px;margin:0 0 6px;color:var(--ink);}
+.empty-state p{font-size:13.5px;margin:0 0 16px;}
+
+/* ===== Doctors grid ===== */
+.doctor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;}
+.doctor-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;display:flex;flex-direction:column;gap:10px;
+}
+.doctor-top{display:flex;gap:12px;align-items:flex-start;}
+.avatar{
+  width:46px;height:46px;border-radius:12px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:600;font-size:16px;color:#fff;
+}
+.doctor-name{font-weight:600;font-size:15px;}
+.doctor-spec{font-size:12px;color:var(--teal);font-weight:600;margin-top:1px;}
+.doctor-meta{font-size:12.5px;color:var(--slate);display:flex;flex-direction:column;gap:4px;}
+.doctor-days{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+.day-pill{
+  font-family:var(--font-mono);font-size:10.5px;padding:3px 7px;border-radius:6px;
+  background:var(--line-soft);color:var(--slate);
+}
+.day-pill.on{background:var(--sage-soft);color:var(--sage);}
+.doctor-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--line-soft);}
+
+/* ===== Booking layout ===== */
+.book-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start;}
+@media (max-width:980px){.book-grid{grid-template-columns:1fr;}}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px;}
+.slot{
+  border:1px solid var(--line);background:#fff;border-radius:9px;
+  padding:9px 4px;text-align:center;font-family:var(--font-mono);font-size:12.5px;
+  color:var(--ink);
+}
+.slot:hover:not(:disabled){border-color:var(--teal-light);}
+.slot.selected{background:var(--teal);border-color:var(--teal);color:#fff;}
+.slot:disabled{background:var(--line-soft);color:var(--slate-light);text-decoration:line-through;cursor:not-allowed;}
+.doctor-pick{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;padding-right:4px;}
+.doctor-pick-item{
+  display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;
+}
+.doctor-pick-item.selected{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,107,121,0.14);}
+.doctor-pick-item .avatar{width:36px;height:36px;font-size:13px;border-radius:9px;}
+
+/* ===== Calendar ===== */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cal-nav{display:flex;gap:8px;align-items:center;}
+.cal-title{font-family:var(--font-display);font-size:19px;font-weight:600;min-width:170px;text-align:center;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+.cal-dow{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--slate);text-align:center;padding-bottom:4px;}
+.cal-cell{
+  min-height:86px;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;
+  display:flex;flex-direction:column;gap:6px;text-align:left;
+}
+.cal-cell.muted{background:var(--line-soft);color:var(--slate-light);}
+.cal-cell.today{border-color:var(--teal-light);box-shadow:0 0 0 2px rgba(46,140,156,0.15) inset;}
+.cal-cell.selected{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset;}
+.cal-daynum{font-family:var(--font-mono);font-size:12.5px;font-weight:600;}
+.cal-dots{display:flex;gap:3px;flex-wrap:wrap;}
+.cal-dot{width:6px;height:6px;border-radius:50%;}
+.cal-count{margin-top:auto;font-size:10.5px;font-family:var(--font-mono);color:var(--slate);}
+
+/* ===== Modal ===== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(18,49,63,0.45);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;padding:20px;
+  opacity:0;pointer-events:none;transition:opacity .18s ease;
+}
+.modal-overlay.open{opacity:1;pointer-events:auto;}
+.modal{
+  background:#fff;border-radius:18px;max-width:560px;width:100%;
+  max-height:88vh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(14px) scale(.98);
+  transition:transform .18s ease;
+}
+.modal-overlay.open .modal{transform:translateY(0) scale(1);}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;
+}
+.modal-title{font-family:var(--font-display);font-size:19px;font-weight:600;}
+.modal-close{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;}
+.modal-close svg{width:14px;height:14px;}
+.modal-body{padding:22px;display:flex;flex-direction:column;gap:14px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--line);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:520px){.form-row{grid-template-columns:1fr;}}
+.checkbox-days{display:flex;gap:6px;flex-wrap:wrap;}
+.chip-toggle{
+  border:1px solid var(--line);background:#fff;border-radius:8px;
+  padding:7px 10px;font-size:12px;font-family:var(--font-mono);
+}
+.chip-toggle.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+.confirm-text{font-size:14px;color:var(--slate);line-height:1.5;}
+
+/* ===== Toasts ===== */
+.toast-wrap{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:10px;z-index:200;}
+.toast{
+  background:var(--ink);color:#fff;padding:12px 16px;border-radius:11px;
+  font-size:13.5px;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:10px;min-width:220px;
+  animation: toast-in .22s ease;
+}
+.toast svg{width:15px;height:15px;flex:none;}
+.toast.success{background:linear-gradient(135deg,#1B6B79,#3E8F6B);}
+.toast.error{background:linear-gradient(135deg,#B84A32,#E8674B);}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.hidden{display:none !important;}
+.text-center{text-align:center;}
+.small-note{font-size:12px;color:var(--slate-light);}
+.loading-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--slate-light);animation:pulse 1s infinite ease-in-out;}
+@keyframes pulse{0%,100%{opacity:.3;}50%{opacity:1;}}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6M9 6h6"/><rect x="4" y="9" width="16" height="12" rx="3"/><path d="M9 15h6M12 12v6"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Meridian</div>
+        <div class="brand-sub">Clinic Scheduler</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="navList"></nav>
+
+    <div class="sidebar-foot">
+      Data is saved to your account automatically.<br/>
+      <span id="syncState">Synced</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div>
+          <div class="view-title" id="viewTitle">Dashboard</div>
+          <div class="view-sub" id="viewSub">Today's overview</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="today-chip" id="todayChip"></div>
+        <button class="btn btn-primary" id="quickBookBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          New Appointment
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================= ICONS ============================= */
+const ICONS = {
+  dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  appts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 3h6"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 14v4M10 16h4"/></svg>',
+  doctors:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><path d="M12 12v3M10.5 13.5h3"/></svg>',
+  patients:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5c1.8.3 3 1.9 3 3.5s-1.2 3.2-3 3.5M20 20c0-2.9-1.7-5.1-4-5.8"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>',
+  empty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M9 15l2 2 4-4"/></svg>',
+  chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+};
+
+/* ============================= STATE ============================= */
+const STORAGE_KEY = 'meridian-clinic-state-v1';
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SPEC_COLORS = ['#1B6B79','#3E8F6B','#C98A2B','#8B5FBF','#2E6E8E','#B84A32'];
+
+let state = null;      // main data
+let saveTimer = null;
+let route = 'dashboard';
+let calRefDate = new Date();
+let calSelectedDay = null;
+let bookDraft = { patientId:null, doctorId:null, date:null, time:null, reason:'' };
+let apptFilters = { search:'', status:'all', doctorId:'all', date:'' };
+
+function uid(prefix){
+  return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function fmtDateHuman(iso){
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric', year:'numeric'});
+}
+function fmtTime12(t){
+  const [h,m] = t.split(':').map(Number);
+  const ap = h>=12 ? 'PM':'AM';
+  const hh = ((h+11)%12)+1;
+  return hh+':'+pad(m)+' '+ap;
+}
+function minutesFromTime(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
+function initials(name){
+  return name.split(' ').filter(Boolean).slice(0,2).map(s=>s[0].toUpperCase()).join('');
+}
+function colorFor(id, list){
+  const idx = list.findIndex(x=>x.id===id);
+  return SPEC_COLORS[idx % SPEC_COLORS.length];
+}
+
+/* ============================= SEED DATA ============================= */
+function seedState(){
+  const doctors = [
+    { id: uid('doc'), name:'Dr. Amara Chen', specialty:'Cardiology', email:'a.chen@meridian.clinic', phone:'555-0101', days:[1,2,3,4,5], start:'09:00', end:'17:00', slot:30 },
+    { id: uid('doc'), name:'Dr. Malik Osei', specialty:'Pediatrics', email:'m.osei@meridian.clinic', phone:'555-0102', days:[1,2,4,5], start:'08:00', end:'15:00', slot:20 },
+    { id: uid('doc'), name:'Dr. Priya Nair', specialty:'Dermatology', email:'p.nair@meridian.clinic', phone:'555-0103', days:[2,3,4], start:'10:00', end:'18:00', slot:30 },
+    { id: uid('doc'), name:'Dr. Owen Fischer', specialty:'Orthopedics', email:'o.fischer@meridian.clinic', phone:'555-0104', days:[1,3,5], start:'09:00', end:'16:00', slot:40 },
+    { id: uid('doc'), name:'Dr. Sofia Reyes', specialty:'General Medicine', email:'s.reyes@meridian.clinic', phone:'555-0105', days:[1,2,3,4,5,6], start:'08:30', end:'16:30', slot:20 },
+  ];
+  const patients = [
+    { id: uid('pat'), name:'Liam Brooks', age:34, gender:'Male', phone:'555-2001', email:'liam.b@example.com', notes:'Mild hypertension' },
+    { id: uid('pat'), name:'Nora Whitfield', age:8, gender:'Female', phone:'555-2002', email:'parent.whitfield@example.com', notes:'Annual pediatric checkup' },
+    { id: uid('pat'), name:'Derek Simmons', age:51, gender:'Male', phone:'555-2003', email:'d.simmons@example.com', notes:'Skin allergy follow-up' },
+    { id: uid('pat'), name:'Yuki Tanaka', age:29, gender:'Female', phone:'555-2004', email:'yuki.t@example.com', notes:'' },
+    { id: uid('pat'), name:'Grace Odom', age:67, gender:'Female', phone:'555-2005', email:'g.odom@example.com', notes:'Knee pain, post-surgery review' },
+    { id: uid('pat'), name:'Marcus Webb', age:41, gender:'Male', phone:'555-2006', email:'m.webb@example.com', notes:'' },
+  ];
+  const iso = todayISO();
+  const tISO = (offset)=>{ const d=new Date(); d.setDate(d.getDate()+offset); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+  const appointments = [
+    { id: uid('apt'), patientId: patients[0].id, doctorId: doctors[0].id, date: iso, time:'09:30', duration:30, reason:'Blood pressure follow-up', status:'confirmed', createdAt: Date.now()-90000000 },
+    { id: uid('apt'), patientId: patients[1].id, doctorId: doctors[1].id, date: iso, time:'11:00', duration:20, reason:'Annual checkup', status:'pending', createdAt: Date.now()-80000000 },
+    { id: uid('apt'), patientId: patients[3].id, doctorId: doctors[4].id, date: iso, time:'13:20', duration:20, reason:'General consultation', status:'confirmed', createdAt: Date.now()-70000000 },
+    { id: uid('apt'), patientId: patients[4].id, doctorId: doctors[3].id, date: tISO(1), time:'10:00', duration:40, reason:'Post-surgery review', status:'pending', createdAt: Date.now()-60000000 },
+    { id: uid('apt'), patientId: patients[2].id, doctorId: doctors[2].id, date: tISO(2), time:'14:30', duration:30, reason:'Allergy follow-up', status:'confirmed', createdAt: Date.now()-50000000 },
+    { id: uid('apt'), patientId: patients[5].id, doctorId: doctors[0].id, date: tISO(-2), time:'15:00', duration:30, reason:'Chest pain evaluation', status:'completed', createdAt: Date.now()-500000000 },
+    { id: uid('apt'), patientId: patients[0].id, doctorId: doctors[4].id, date: tISO(-5), time:'09:00', duration:20, reason:'Flu symptoms', status:'cancelled', createdAt: Date.now()-900000000 },
+  ];
+  return { doctors, patients, appointments };
+}
+
+/* ============================= PERSISTENCE ============================= */
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      state = JSON.parse(res.value);
+      return;
+    }
+  }catch(e){ /* key doesn't exist yet */ }
+  state = seedState();
+  await persist();
+}
+async function persist(){
+  const syncEl = document.getElementById('syncState');
+  if(syncEl) syncEl.innerHTML = 'Saving <span class="loading-dot"></span>';
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    if(syncEl) syncEl.textContent = 'Synced';
+  }catch(e){
+    if(syncEl) syncEl.textContent = 'Save failed — retrying';
+    console.error('Storage error', e);
+    setTimeout(persist, 1500);
+  }
+}
+function queueSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 300);
+}
+
+/* ============================= TOASTS ============================= */
+function toast(msg, type){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type||'');
+  const icon = type==='success' ? ICONS.check : type==='error' ? ICONS.x : ICONS.info;
+  el.innerHTML = icon + '<span>'+msg+'</span>';
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(6px)'; el.style.transition='all .25s ease'; setTimeout(()=>el.remove(),260); }, 2800);
+}
+
+/* ============================= MODAL ============================= */
+function openModal(html){
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+  if(e.target.id==='modalOverlay') closeModal();
+});
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+
+function confirmAction(title, text, onConfirm, danger){
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${title}</div>
+      <button class="modal-close" data-close>${ICONS.close}</button></div>
+    <div class="modal-body"><p class="confirm-text">${text}</p></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn ${danger?'btn-danger':'btn-primary'}" id="confirmYes">Confirm</button>
+    </div>`);
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+  document.getElementById('confirmYes').onclick = ()=>{ onConfirm(); closeModal(); };
+}
+
+/* ============================= NAV ============================= */
+const NAV_ITEMS = [
+  { key:'dashboard', label:'Dashboard', icon:ICONS.dashboard },
+  { key:'appointments', label:'Appointments', icon:ICONS.appts },
+  { key:'book', label:'Book Appointment', icon:ICONS.book },
+  { key:'calendar', label:'Calendar', icon:ICONS.calendar },
+  { key:'doctors', label:'Doctors', icon:ICONS.doctors },
+  { key:'patients', label:'Patients', icon:ICONS.patients },
+];
+function renderNav(){
+  const pendingCount = state.appointments.filter(a=>a.status==='pending').length;
+  document.getElementById('navList').innerHTML = NAV_ITEMS.map(it=>`
+    <button class="nav-item ${route===it.key?'active':''}" data-route="${it.key}">
+      ${it.icon}<span>${it.label}</span>
+      ${it.key==='appointments' && pendingCount>0 ? `<span class="nav-badge">${pendingCount}</span>`:''}
+    </button>
+  `).join('');
+  document.querySelectorAll('.nav-item').forEach(b=>{
+    b.onclick = ()=>{ route=b.dataset.route; document.getElementById('sidebar').classList.remove('open'); render(); };
+  });
+}
+
+/* ============================= DASHBOARD ============================= */
+function viewDashboard(){
+  const today = todayISO();
+  const todays = state.appointments.filter(a=>a.date===today && a.status!=='cancelled').sort((a,b)=>minutesFromTime(a.time)-minutesFromTime(b.time));
+  const pending = state.appointments.filter(a=>a.status==='pending').length;
+  const upcoming = state.appointments.filter(a=>a.date>=today && a.status!=='cancelled' && a.status!=='completed').sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);
+
+  const startHour = 8, endHour = 18;
+  const hourSpan = endHour-startHour;
+  const now = new Date();
+  const nowMin = now.getHours()*60+now.getMinutes();
+  const showNow = now.getHours()>=startHour && now.getHours()<endHour;
+  const nowPct = ((nowMin - startHour*60) / (hourSpan*60))*100;
+
+  let hoursHtml='', linesHtml='';
+  for(let h=startHour; h<endHour; h++){
+    hoursHtml += `<div class="rail-hour">${h>12?h-12:h}${h>=12?'pm':'am'}</div>`;
+    linesHtml += `<div class="rail-hourline" style="top:${(h-startHour)*64}px"></div>`;
+  }
+  const trackHeight = hourSpan*64;
+
+  let blocksHtml = '';
+  if(todays.length===0){
+    blocksHtml = `<div class="rail-empty">No appointments scheduled for today.</div>`;
+  } else {
+    todays.forEach(a=>{
+      const mins = minutesFromTime(a.time) - startHour*60;
+      const top = Math.max(0,(mins/60)*64);
+      const dur = a.duration||30;
+      const height = Math.max(40, (dur/60)*64 - 4);
+      const doc = state.doctors.find(d=>d.id===a.doctorId);
+      const pat = state.patients.find(p=>p.id===a.patientId);
+      const statusColor = {pending:'var(--amber)',confirmed:'var(--teal)',completed:'var(--sage)',cancelled:'var(--coral)'}[a.status];
+      blocksHtml += `<div class="rail-block" style="top:${top}px;height:${height}px;border-left-color:${statusColor}" data-appt="${a.id}">
+        <b>${pat?pat.name:'Unknown patient'}</b>
+        <div class="rail-meta">${fmtTime12(a.time)} · ${doc?doc.name:'Unassigned'}</div>
+      </div>`;
+    });
+  }
+
+  const specCounts = {};
+  state.doctors.forEach(d=>{ specCounts[d.specialty]=(specCounts[d.specialty]||0)+1; });
+
+  document.getElementById('content').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card" style="--accent:var(--teal)">
+        <div class="stat-label">Today's Appointments</div>
+        <div class="stat-value">${todays.length}</div>
+        <div class="stat-foot">${state.appointments.filter(a=>a.date===today && a.status==='confirmed').length} confirmed</div>
+      </div>
+      <div class="stat-card" style="--accent:var(--amber)">
+        <div class="stat-label">Pending Confirmation</div>
+        <div class="stat-value">${pending}</div>
+        <div class="stat-foot">Awaiting staff review</div>
+      </div>
+      <div class="stat-card" style="--accent:var(--sage)">
+        <div class="stat-label">Active Doctors</div>
+        <div class="stat-value">${state.doctors.length}</div>
+        <div class="stat-foot">${Object.keys(specCounts).length} specialties</div>
+      </div>
+      <div class="stat-card" style="--accent:#8B5FBF">
+        <div class="stat-label">Registered Patients</div>
+        <div class="stat-value">${state.patients.length}</div>
+        <div class="stat-foot">${state.appointments.length} total appointments</div>
+      </div>
+    </div>
+
+    <div class="book-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Today's Schedule <span>${fmtDateHuman(today)}</span></div>
+        </div>
+        <div class="dayrail">
+          <div class="rail-hours">${hoursHtml}</div>
+          <div class="rail-track" style="height:${trackHeight}px">
+            ${linesHtml}
+            ${showNow ? `<div class="rail-now" style="top:${(nowPct/100)*trackHeight}px"></div>` : ''}
+            ${blocksHtml}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Upcoming</div></div>
+        ${upcoming.length===0 ? `<div class="empty-state">${ICONS.empty}<h4>All clear</h4><p>No upcoming appointments.</p></div>` :
+        upcoming.map(a=>{
+          const doc = state.doctors.find(d=>d.id===a.doctorId);
+          const pat = state.patients.find(p=>p.id===a.patientId);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-soft)">
+            <div>
+              <div class="cell-name">${pat?pat.name:'—'}</div>
+              <div class="cell-sub">${doc?doc.name:'—'} · ${fmtDateHuman(a.date)}, ${fmtTime12(a.time)}</div>
+            </div>
+            <span class="badge badge-${a.status}">${a.status}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('[data-appt]').forEach(el=>{
+    el.onclick = ()=> openApptDetail(el.dataset.appt);
+  });
+}
+
+/* ============================= APPOINTMENTS ============================= */
+function viewAppointments(){
+  const today = todayISO();
+  const doctorOptions = state.doctors.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
+
+  let list = state.appointments.slice();
+  if(apptFilters.search){
+    const q = apptFilters.search.toLowerCase();
+    list = list.filter(a=>{
+      const doc = state.doctors.find(d=>d.id===a.doctorId);
+      const pat = state.patients.find(p=>p.id===a.patientId);
+      return (pat && pat.name.toLowerCase().includes(q)) || (doc && doc.name.toLowerCase().includes(q)) || (a.reason||'').toLowerCase().includes(q);
+    });
+  }
+  if(apptFilters.status!=='all') list = list.filter(a=>a.status===apptFilters.status);
+  if(apptFilters.doctorId!=='all') list = list.filter(a=>a.doctorId===apptFilters.doctorId);
+  if(apptFilters.date) list = list.filter(a=>a.date===apptFilters.date);
+  list.sort((a,b)=> (b.date+b.time).localeCompare(a.date+a.time));
+
+  document.getElementById('content').innerHTML = `
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">All Appointments <span>${list.length} of ${state.appointments.length}</span></div>
+        <button class="btn btn-primary" id="newApptBtn">${ICONS.book} New Appointment</button>
+      </div>
+      <div class="filters">
+        <div class="field">
+          <label>Search</label>
+          <div class="search-input">${ICONS.search}<input type="text" id="fSearch" placeholder="Patient, doctor, reason…" value="${apptFilters.search}"></div>
+        </div>
+        <div class="field"><label>Status</label>
+          <select id="fStatus">
+            <option value="all" ${apptFilters.status==='all'?'selected':''}>All statuses</option>
+            <option value="pending" ${apptFilters.status==='pending'?'selected':''}>Pending</option>
+            <option value="confirmed" ${apptFilters.status==='confirmed'?'selected':''}>Confirmed</option>
+            <option value="completed" ${apptFilters.status==='completed'?'selected':''}>Completed</option>
+            <option value="cancelled" ${apptFilters.status==='cancelled'?'selected':''}>Cancelled</option>
+          </select>
+        </div>
+        <div class="field"><label>Doctor</label>
+          <select id="fDoctor">
+            <option value="all" ${apptFilters.doctorId==='all'?'selected':''}>All doctors</option>
+            ${state.doctors.map(d=>`<option value="${d.id}" ${apptFilters.doctorId===d.id?'selected':''}>${d.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Date</label><input type="date" id="fDate" value="${apptFilters.date}"></div>
+        <div class="field"><label>&nbsp;</label><button class="btn btn-ghost" id="clearFilters">Clear filters</button></div>
+      </div>
+
+      ${list.length===0 ? `<div class="empty-state">${ICONS.empty}<h4>No appointments found</h4><p>Try adjusting your filters, or book a new appointment.</p></div>` : `
+      <div class="table-wrap"><table>
+        <thead><tr><th>Patient</th><th>Doctor</th><th>Date &amp; Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        ${list.map(a=>{
+          const doc = state.doctors.find(d=>d.id===a.doctorId);
+          const pat = state.patients.find(p=>p.id===a.patientId);
+          return `<tr>
+            <td><div class="cell-name">${pat?pat.name:'Unknown'}</div><div class="cell-sub">${pat?pat.phone:''}</div></td>
+            <td><div class="cell-name">${doc?doc.name:'Unassigned'}</div><div class="cell-sub">${doc?doc.specialty:''}</div></td>
+            <td><span class="mono">${fmtDateHuman(a.date)}</span><div class="cell-sub">${fmtTime12(a.time)}</div></td>
+            <td>${a.reason||'—'}</td>
+            <td><span class="badge badge-${a.status}">${a.status}</span></td>
+            <td><div class="row-actions">
+              ${a.status==='pending' ? `<button class="icon-btn" title="Confirm" data-act="confirm" data-id="${a.id}">${ICONS.check}</button>`:''}
+              ${(a.status==='pending'||a.status==='confirmed') ? `<button class="icon-btn" title="Mark completed" data-act="complete" data-id="${a.id}">${ICONS.calendar}</button>`:''}
+              ${(a.status!=='cancelled'&&a.status!=='completed') ? `<button class="icon-btn danger" title="Cancel" data-act="cancel" data-id="${a.id}">${ICONS.x}</button>`:''}
+              <button class="icon-btn danger" title="Delete" data-act="delete" data-id="${a.id}">${ICONS.trash}</button>
+            </div></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table></div>`}
+    </div>
+  `;
+
+  document.getElementById('newApptBtn').onclick = ()=>{ route='book'; render(); };
+  document.getElementById('fSearch').oninput = (e)=>{ apptFilters.search=e.target.value; viewAppointments(); };
+  document.getElementById('fStatus').onchange = (e)=>{ apptFilters.status=e.target.value; viewAppointments(); };
+  document.getElementById('fDoctor').onchange = (e)=>{ apptFilters.doctorId=e.target.value; viewAppointments(); };
+  document.getElementById('fDate').onchange = (e)=>{ apptFilters.date=e.target.value; viewAppointments(); };
+  document.getElementById('clearFilters').onclick = ()=>{ apptFilters={search:'',status:'all',doctorId:'all',date:''}; viewAppointments(); };
+
+  document.querySelectorAll('[data-act]').forEach(btn=>{
+    btn.onclick = ()=> handleApptAction(btn.dataset.act, btn.dataset.id);
+  });
+}
+
+function handleApptAction(act, id){
+  const a = state.appointments.find(x=>x.id===id);
+  if(!a) return;
+  if(act==='confirm'){ a.status='confirmed'; queueSave(); toast('Appointment confirmed','success'); render(); }
+  else if(act==='complete'){ a.status='completed'; queueSave(); toast('Marked as completed','success'); render(); }
+  else if(act==='cancel'){
+    confirmAction('Cancel appointment?','This will mark the appointment as cancelled. The patient and doctor will need to be notified separately.', ()=>{
+      a.status='cancelled'; queueSave(); toast('Appointment cancelled','success'); render();
+    }, true);
+  } else if(act==='delete'){
+    confirmAction('Delete appointment?','This permanently removes the appointment record. This cannot be undone.', ()=>{
+      state.appointments = state.appointments.filter(x=>x.id!==id); queueSave(); toast('Appointment deleted','success'); render();
+    }, true);
+  }
+}
+
+function openApptDetail(id){
+  const a = state.appointments.find(x=>x.id===id);
+  if(!a) return;
+  const doc = state.doctors.find(d=>d.id===a.doctorId);
+  const pat = state.patients.find(p=>p.id===a.patientId);
+  openModal(`
+    <div class="modal-head"><div class="modal-title">Appointment Details</div>
+      <button class="modal-close" data-close>${ICONS.close}</button></div>
+    <div class="modal-body">
+      <div><span class="badge badge-${a.status}">${a.status}</span></div>
+      <div class="form-row">
+        <div><div class="field"><label>Patient</label><div class="cell-name">${pat?pat.name:'—'}</div></div></div>
+        <div><div class="field"><label>Doctor</label><div class="cell-name">${doc?doc.name:'—'}</div></div></div>
+      </div>
+      <div class="form-row">
+        <div><div class="field"><label>Date</label><div class="mono">${fmtDateHuman(a.date)}</div></div></div>
+        <div><div class="field"><label>Time</label><div class="mono">${fmtTime12(a.time)} (${a.duration} min)</div></div></div>
+      </div>
+      <div class="field"><label>Reason</label><div>${a.reason||'—'}</div></div>
+    </div>
+    <div class="modal-foot">
+      ${a.status==='pending' ? `<button class="btn btn-ghost" id="dConfirm">Confirm</button>`:''}
+      ${(a.status!=='cancelled'&&a.status!=='completed') ? `<button class="btn btn-danger" id="dCancel">Cancel appointment</button>`:''}
+      <button class="btn btn-primary" data-close>Close</button>
+    </div>
+  `);
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+  const dc = document.getElementById('dConfirm');
+  if(dc) dc.onclick = ()=>{ a.status='confirmed'; queueSave(); toast('Appointment confirmed','success'); closeModal(); render(); };
+  const dx = document.getElementById('dCancel');
+  if(dx) dx.onclick = ()=>{ a.status='cancelled'; queueSave(); toast('Appointment cancelled','success'); closeModal(); render(); };
+}
+
+/* ============================= BOOK APPOINTMENT ============================= */
+function availableSlots(doctor, date){
+  if(!doctor || !date) return [];
+  const d = new Date(date+'T00:00:00');
+  if(!doctor.days.includes(d.getDay())) return [];
+  const slots = [];
+  let cur = minutesFromTime(doctor.start);
+  const end = minutesFromTime(doctor.end);
+  while(cur + doctor.slot <= end){
+    const h = Math.floor(cur/60), m = cur%60;
+    slots.push(pad(h)+':'+pad(m));
+    cur += doctor.slot;
+  }
+  const taken = new Set(state.appointments.filter(a=>a.doctorId===doctor.id && a.date===date && a.status!=='cancelled').map(a=>a.time));
+  return slots.map(t=>({ time:t, taken: taken.has(t) }));
+}
+
+function viewBook(){
+  const doctor = state.doctors.find(d=>d.id===bookDraft.doctorId);
+  const slots = doctor && bookDraft.date ? availableSlots(doctor, bookDraft.date) : [];
+
+  document.getElementById('content').innerHTML = `
+    <div class="book-grid">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">1. Choose a doctor</div></div>
+        <div class="doctor-pick">
+          ${state.doctors.map(d=>`
+            <button class="doctor-pick-item ${bookDraft.doctorId===d.id?'selected':''}" data-pick-doc="${d.id}">
+              <div class="avatar" style="background:${colorFor(d.id,state.doctors)}">${initials(d.name)}</div>
+              <div>
+                <div class="cell-name">${d.name}</div>
+                <div class="cell-sub">${d.specialty} · ${d.days.map(x=>DOW[x]).join(' ')}</div>
+              </div>
+            </button>`).join('')}
+        </div>
+
+        <div class="panel-head" style="margin-top:20px"><div class="panel-title">2. Pick date &amp; time</div></div>
+        <div class="field"><label>Date</label><input type="date" id="bookDate" min="${todayISO()}" value="${bookDraft.date||''}" ${!doctor?'disabled':''}></div>
+        ${doctor && bookDraft.date ? (
+          slots.length===0 ? `<p class="small-note" style="margin-top:10px">Doctor is not available on this date. Choose another day (${doctor.days.map(x=>DOW[x]).join(', ')}).</p>` :
+          `<div class="slot-grid">${slots.map(s=>`<button class="slot ${bookDraft.time===s.time?'selected':''}" ${s.taken?'disabled':''} data-slot="${s.time}">${fmtTime12(s.time)}</button>`).join('')}</div>`
+        ) : `<p class="small-note" style="margin-top:10px">${doctor?'Select a date to see open slots.':'Select a doctor first.'}</p>`}
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">3. Patient &amp; reason</div></div>
+        <div class="field">
+          <label>Patient</label>
+          <select id="bookPatient">
+            <option value="">Select existing patient…</option>
+            ${state.patients.map(p=>`<option value="${p.id}" ${bookDraft.patientId===p.id?'selected':''}>${p.name} — age ${p.age}</option>`).join('')}
+          </select>
+        </div>
+        <p class="small-note">Don't see the patient? <a href="#" id="addPatientInline" style="color:var(--teal);font-weight:600;">Add a new patient</a></p>
+        <div class="field">
+          <label>Reason for visit</label>
+          <textarea id="bookReason" placeholder="e.g. Follow-up on medication, annual checkup…">${bookDraft.reason||''}</textarea>
+        </div>
+
+        <div style="margin-top:16px;padding:14px;border-radius:10px;background:var(--mint);border:1px solid var(--line)">
+          <div style="font-weight:600;font-size:13px;margin-bottom:6px;">Summary</div>
+          <div class="small-note" style="font-size:12.5px;line-height:1.7;">
+            Doctor: ${doctor?doctor.name:'—'}<br/>
+            Date: ${bookDraft.date?fmtDateHuman(bookDraft.date):'—'}<br/>
+            Time: ${bookDraft.time?fmtTime12(bookDraft.time):'—'}
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="confirmBookBtn" style="justify-content:center;margin-top:6px;">
+          ${ICONS.check} Confirm Appointment
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('[data-pick-doc]').forEach(b=>{
+    b.onclick = ()=>{ bookDraft.doctorId=b.dataset.pickDoc; bookDraft.time=null; viewBook(); };
+  });
+  const dateInput = document.getElementById('bookDate');
+  if(dateInput) dateInput.onchange = (e)=>{ bookDraft.date=e.target.value; bookDraft.time=null; viewBook(); };
+  document.querySelectorAll('[data-slot]').forEach(b=>{
+    b.onclick = ()=>{ bookDraft.time=b.dataset.slot; viewBook(); };
+  });
+  const patientSel = document.getElementById('bookPatient');
+  if(patientSel) patientSel.onchange = (e)=>{ bookDraft.patientId=e.target.value; };
+  const reasonBox = document.getElementById('bookReason');
+  if(reasonBox) reasonBox.oninput = (e)=>{ bookDraft.reason=e.target.value; };
+  document.getElementById('addPatientInline').onclick = (e)=>{ e.preventDefault(); openPatientForm(null, true); };
+
+  document.getElementById('confirmBookBtn').onclick = ()=>{
+    const patVal = document.getElementById('bookPatient').value;
+    if(!bookDraft.doctorId) return toast('Choose a doctor first','error');
+    if(!bookDraft.date) return toast('Choose a date','error');
+    if(!bookDraft.time) return toast('Choose an available time slot','error');
+    if(!patVal) return toast('Select a patient','error');
+    const doc = state.doctors.find(d=>d.id===bookDraft.doctorId);
+    state.appointments.push({
+      id: uid('apt'), patientId: patVal, doctorId: bookDraft.doctorId,
+      date: bookDraft.date, time: bookDraft.time, duration: doc.slot,
+      reason: (document.getElementById('bookReason').value||'').trim(),
+      status:'pending', createdAt: Date.now()
+    });
+    queueSave();
+    toast('Appointment booked — awaiting confirmation','success');
+    bookDraft = { patientId:null, doctorId:null, date:null, time:null, reason:'' };
+    route='appointments'; render();
+  };
+}
+
+/* ============================= DOCTORS ============================= */
+function viewDoctors(){
+  document.getElementById('content').innerHTML = `
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Doctors <span>${state.doctors.length} on staff</span></div>
+        <button class="btn btn-primary" id="addDoctorBtn">${ICONS.doctors} Add Doctor</button>
+      </div>
+      <div class="doctor-grid">
+      ${state.doctors.map(d=>{
+        const count = state.appointments.filter(a=>a.doctorId===d.id && a.status!=='cancelled').length;
+        return `<div class="doctor-card">
+          <div class="doctor-top">
+            <div class="avatar" style="background:${colorFor(d.id,state.doctors)}">${initials(d.name)}</div>
+            <div>
+              <div class="doctor-name">${d.name}</div>
+              <div class="doctor-spec">${d.specialty}</div>
+            </div>
+          </div>
+          <div class="doctor-meta">
+            <span>${d.email}</span>
+            <span>${d.phone}</span>
+            <span>${fmtTime12(d.start)} – ${fmtTime12(d.end)} · ${d.slot} min slots</span>
+          </div>
+          <div class="doctor-days">
+            ${DOW.map((n,i)=>`<span class="day-pill ${d.days.includes(i)?'on':''}">${n}</span>`).join('')}
+          </div>
+          <div class="doctor-foot">
+            <span class="small-note">${count} appointment${count===1?'':'s'}</span>
+            <div class="row-actions">
+              <button class="icon-btn" title="Edit" data-edit-doc="${d.id}">${ICONS.edit}</button>
+              <button class="icon-btn danger" title="Delete" data-del-doc="${d.id}">${ICONS.trash}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('addDoctorBtn').onclick = ()=>openDoctorForm(null);
+  document.querySelectorAll('[data-edit-doc]').forEach(b=>b.onclick=()=>openDoctorForm(b.dataset.editDoc));
+  document.querySelectorAll('[data-del-doc]').forEach(b=>b.onclick=()=>{
+    const id = b.dataset.delDoc;
+    const linked = state.appointments.filter(a=>a.doctorId===id && a.status!=='cancelled' && a.status!=='completed').length;
+    confirmAction('Remove doctor?', linked>0 ? `This doctor has ${linked} active appointment(s). Removing them will not delete those appointments, but the doctor reference will be lost.` : 'This will permanently remove the doctor from your staff list.', ()=>{
+      state.doctors = state.doctors.filter(d=>d.id!==id); queueSave(); toast('Doctor removed','success'); render();
+    }, true);
+  });
+}
+
+function openDoctorForm(id){
+  const editing = !!id;
+  const d = editing ? state.doctors.find(x=>x.id===id) : { name:'',specialty:'',email:'',phone:'',days:[1,2,3,4,5],start:'09:00',end:'17:00',slot:30 };
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${editing?'Edit Doctor':'Add Doctor'}</div>
+      <button class="modal-close" data-close>${ICONS.close}</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="field"><label>Full name</label><input type="text" id="dName" value="${d.name}" placeholder="Dr. Jane Doe"></div>
+        <div class="field"><label>Specialty</label><input type="text" id="dSpec" value="${d.specialty}" placeholder="Cardiology"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Email</label><input type="email" id="dEmail" value="${d.email}"></div>
+        <div class="field"><label>Phone</label><input type="tel" id="dPhone" value="${d.phone}"></div>
+      </div>
+      <div class="field"><label>Working days</label>
+        <div class="checkbox-days">
+          ${DOW.map((n,i)=>`<button type="button" class="chip-toggle ${d.days.includes(i)?'on':''}" data-day="${i}">${n}</button>`).join('')}
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Start time</label><input type="time" id="dStart" value="${d.start}"></div>
+        <div class="field"><label>End time</label><input type="time" id="dEnd" value="${d.end}"></div>
+      </div>
+      <div class="field"><label>Appointment slot length (minutes)</label><input type="number" id="dSlot" value="${d.slot}" min="10" max="120" step="5"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="saveDoctor">${editing?'Save changes':'Add doctor'}</button>
+    </div>
+  `);
+  let selDays = d.days.slice();
+  document.querySelectorAll('[data-day]').forEach(b=>{
+    b.onclick = ()=>{
+      const i = Number(b.dataset.day);
+      if(selDays.includes(i)){ selDays=selDays.filter(x=>x!==i); b.classList.remove('on'); }
+      else{ selDays.push(i); b.classList.add('on'); }
+    };
+  });
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+  document.getElementById('saveDoctor').onclick = ()=>{
+    const name = document.getElementById('dName').value.trim();
+    const spec = document.getElementById('dSpec').value.trim();
+    if(!name || !spec) return toast('Name and specialty are required','error');
+    const payload = {
+      name, specialty:spec,
+      email: document.getElementById('dEmail').value.trim(),
+      phone: document.getElementById('dPhone').value.trim(),
+      days: selDays.slice().sort(),
+      start: document.getElementById('dStart').value || '09:00',
+      end: document.getElementById('dEnd').value || '17:00',
+      slot: Number(document.getElementById('dSlot').value)||30,
+    };
+    if(editing){ Object.assign(d, payload); }
+    else{ state.doctors.push({ id: uid('doc'), ...payload }); }
+    queueSave(); toast(editing?'Doctor updated':'Doctor added','success'); closeModal(); render();
+  };
+}
+
+/* ============================= PATIENTS ============================= */
+function viewPatients(){
+  document.getElementById('content').innerHTML = `
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Patients <span>${state.patients.length} registered</span></div>
+        <button class="btn btn-primary" id="addPatientBtn">${ICONS.patients} Add Patient</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Age</th><th>Gender</th><th>Contact</th><th>Appointments</th><th>Actions</th></tr></thead>
+        <tbody>
+        ${state.patients.map(p=>{
+          const count = state.appointments.filter(a=>a.patientId===p.id).length;
+          return `<tr>
+            <td><div class="cell-name">${p.name}</div>${p.notes?`<div class="cell-sub">${p.notes}</div>`:''}</td>
+            <td class="mono">${p.age}</td>
+            <td>${p.gender}</td>
+            <td><div>${p.phone}</div><div class="cell-sub">${p.email}</div></td>
+            <td class="mono">${count}</td>
+            <td><div class="row-actions">
+              <button class="icon-btn" title="Edit" data-edit-pat="${p.id}">${ICONS.edit}</button>
+              <button class="icon-btn danger" title="Delete" data-del-pat="${p.id}">${ICONS.trash}</button>
+            </div></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table></div>
+    </div>
+  `;
+  document.getElementById('addPatientBtn').onclick = ()=>openPatientForm(null);
+  document.querySelectorAll('[data-edit-pat]').forEach(b=>b.onclick=()=>openPatientForm(b.dataset.editPat));
+  document.querySelectorAll('[data-del-pat]').forEach(b=>b.onclick=()=>{
+    const id = b.dataset.delPat;
+    const linked = state.appointments.filter(a=>a.patientId===id).length;
+    confirmAction('Remove patient?', linked>0 ? `This patient has ${linked} appointment record(s) which will remain but show as unlinked.` : 'This will permanently remove the patient record.', ()=>{
+      state.patients = state.patients.filter(p=>p.id!==id); queueSave(); toast('Patient removed','success'); render();
+    }, true);
+  });
+}
+
+function openPatientForm(id, fromBooking){
+  const editing = !!id;
+  const p = editing ? state.patients.find(x=>x.id===id) : { name:'',age:'',gender:'Female',phone:'',email:'',notes:'' };
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${editing?'Edit Patient':'Add Patient'}</div>
+      <button class="modal-close" data-close>${ICONS.close}</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Full name</label><input type="text" id="pName" value="${p.name}" placeholder="Jane Smith"></div>
+      <div class="form-row">
+        <div class="field"><label>Age</label><input type="number" id="pAge" value="${p.age}" min="0" max="120"></div>
+        <div class="field"><label>Gender</label>
+          <select id="pGender">
+            <option ${p.gender==='Female'?'selected':''}>Female</option>
+            <option ${p.gender==='Male'?'selected':''}>Male</option>
+            <option ${p.gender==='Other'?'selected':''}>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Phone</label><input type="tel" id="pPhone" value="${p.phone}"></div>
+        <div class="field"><label>Email</label><input type="email" id="pEmail" value="${p.email}"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="pNotes" placeholder="Allergies, conditions, etc.">${p.notes||''}</textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="savePatient">${editing?'Save changes':'Add patient'}</button>
+    </div>
+  `);
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+  document.getElementById('savePatient').onclick = ()=>{
+    const name = document.getElementById('pName').value.trim();
+    if(!name) return toast('Patient name is required','error');
+    const payload = {
+      name, age: Number(document.getElementById('pAge').value)||0,
+      gender: document.getElementById('pGender').value,
+      phone: document.getElementById('pPhone').value.trim(),
+      email: document.getElementById('pEmail').value.trim(),
+      notes: document.getElementById('pNotes').value.trim(),
+    };
+    let newId = id;
+    if(editing){ Object.assign(p, payload); }
+    else{ newId = uid('pat'); state.patients.push({ id:newId, ...payload }); }
+    queueSave(); toast(editing?'Patient updated':'Patient added','success'); closeModal();
+    if(fromBooking){ bookDraft.patientId = newId; }
+    render();
+  };
+}
+
+/* ============================= CALENDAR ============================= */
+function viewCalendar(){
+  const year = calRefDate.getFullYear(), month = calRefDate.getMonth();
+  const first = new Date(year, month, 1);
+  const startOffset = first.getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const today = todayISO();
+
+  const byDate = {};
+  state.appointments.forEach(a=>{ (byDate[a.date] = byDate[a.date]||[]).push(a); });
+
+  let cells = '';
+  for(let i=0;i<startOffset;i++) cells += `<div class="cal-cell muted"></div>`;
+  for(let day=1; day<=daysInMonth; day++){
+    const iso = year+'-'+pad(month+1)+'-'+pad(day);
+    const list = byDate[iso]||[];
+    const statuses = {};
+    list.forEach(a=>{ statuses[a.status]=(statuses[a.status]||0)+1; });
+    const dotColors = {pending:'var(--amber)',confirmed:'var(--teal)',completed:'var(--sage)',cancelled:'var(--coral)'};
+    cells += `<button class="cal-cell ${iso===today?'today':''} ${iso===calSelectedDay?'selected':''}" data-day="${iso}">
+      <span class="cal-daynum">${day}</span>
+      <span class="cal-dots">${Object.keys(statuses).map(s=>`<span class="cal-dot" style="background:${dotColors[s]}"></span>`).join('')}</span>
+      ${list.length>0?`<span class="cal-count">${list.length} appt${list.length===1?'':'s'}</span>`:''}
+    </button>`;
+  }
+
+  const dayList = calSelectedDay ? (byDate[calSelectedDay]||[]).sort((a,b)=>minutesFromTime(a.time)-minutesFromTime(b.time)) : [];
+
+  document.getElementById('content').innerHTML = `
+    <div class="panel">
+      <div class="cal-head">
+        <div class="cal-nav">
+          <button class="icon-btn" id="calPrev">${ICONS.chevL}</button>
+          <div class="cal-title">${MONTHS[month]} ${year}</div>
+          <button class="icon-btn" id="calNext">${ICONS.chevR}</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="calToday">Today</button>
+      </div>
+      <div class="cal-grid">
+        ${DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+        ${cells}
+      </div>
+    </div>
+
+    ${calSelectedDay ? `
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">${fmtDateHuman(calSelectedDay)} <span>${dayList.length} appointment${dayList.length===1?'':'s'}</span></div></div>
+      ${dayList.length===0 ? `<div class="empty-state">${ICONS.empty}<h4>Nothing scheduled</h4><p>No appointments booked on this day yet.</p></div>` :
+      `<div class="table-wrap"><table>
+        <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        ${dayList.map(a=>{
+          const doc = state.doctors.find(d=>d.id===a.doctorId);
+          const pat = state.patients.find(p=>p.id===a.patientId);
+          return `<tr>
+            <td class="mono">${fmtTime12(a.time)}</td>
+            <td>${pat?pat.name:'—'}</td>
+            <td>${doc?doc.name:'—'}</td>
+            <td><span class="badge badge-${a.status}">${a.status}</span></td>
+            <td><div class="row-actions">
+              ${a.status==='pending' ? `<button class="icon-btn" title="Confirm" data-act="confirm" data-id="${a.id}">${ICONS.check}</button>`:''}
+              ${(a.status!=='cancelled'&&a.status!=='completed') ? `<button class="icon-btn danger" title="Cancel" data-act="cancel" data-id="${a.id}">${ICONS.x}</button>`:''}
+            </div></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table></div>`}
+    </div>` : ''}
+  `;
+
+  document.getElementById('calPrev').onclick = ()=>{ calRefDate = new Date(year, month-1, 1); viewCalendar(); };
+  document.getElementById('calNext').onclick = ()=>{ calRefDate = new Date(year, month+1, 1); viewCalendar(); };
+  document.getElementById('calToday').onclick = ()=>{ calRefDate = new Date(); calSelectedDay = today; viewCalendar(); };
+  document.querySelectorAll('[data-day]').forEach(b=>{
+    b.onclick = ()=>{ calSelectedDay = b.dataset.day; viewCalendar(); };
+  });
+  document.querySelectorAll('[data-act]').forEach(btn=>{
+    btn.onclick = ()=> handleApptAction(btn.dataset.act, btn.dataset.id);
+  });
+}
+
+/* ============================= ROUTER / RENDER ============================= */
+const VIEW_META = {
+  dashboard:{ title:'Dashboard', sub:'Today\u2019s overview at a glance' },
+  appointments:{ title:'Appointments', sub:'Manage bookings, confirmations and status' },
+  book:{ title:'Book Appointment', sub:'Schedule a new visit in three steps' },
+  calendar:{ title:'Calendar', sub:'Browse the schedule by month' },
+  doctors:{ title:'Doctors', sub:'Manage staff and availability' },
+  patients:{ title:'Patients', sub:'Patient directory and records' },
+};
+
+function render(){
+  renderNav();
+  const meta = VIEW_META[route];
+  document.getElementById('viewTitle').textContent = meta.title;
+  document.getElementById('viewSub').textContent = meta.sub;
+  if(route==='dashboard') viewDashboard();
+  else if(route==='appointments') viewAppointments();
+  else if(route==='book') viewBook();
+  else if(route==='calendar') viewCalendar();
+  else if(route==='doctors') viewDoctors();
+  else if(route==='patients') viewPatients();
+}
+
+/* ============================= INIT ============================= */
+function updateTodayChip(){
+  const d = new Date();
+  document.getElementById('todayChip').textContent = d.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric' }) + '  ·  ' + d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+}
+
+document.getElementById('hamburgerBtn').onclick = ()=> document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('quickBookBtn').onclick = ()=>{ route='book'; render(); };
+
+async function init(){
+  document.getElementById('content').innerHTML = `<div class="empty-state">${ICONS.calendar}<h4>Loading your clinic…</h4><p>Fetching saved appointments and staff data.</p></div>`;
+  updateTodayChip();
+  setInterval(updateTodayChip, 30000);
+  try{
+    await loadState();
+  }catch(e){
+    console.error(e);
+    state = seedState();
+  }
+  calSelectedDay = todayISO();
+  render();
+}
+init();
+
+})();
+</script>
+</body>
+</html>
